@@ -1,0 +1,2 @@
+# analysis-explores-the-Weight-Lifting-Exercise-Dataset-to-predict-the-quality-of-barbell-lifts
+This analysis explores the Weight Lifting Exercise Dataset to predict the quality of barbell lifts based on data from accelerometers on the belt, forearm, arm, and dumbbell of 6 participants. While most studies quantify how much activity is performed, this project focuses on how well the activity is executed
