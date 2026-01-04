@@ -1,0 +1,33 @@
+# 1. Download the datasets from the provided URLs
+download.file("https://d396qusza40orc.cloudfront.net/predmachlearn/pml-training.csv", destfile="pml-training.csv")
+download.file("https://d396qusza40orc.cloudfront.net/predmachlearn/pml-testing.csv", destfile="pml-testing.csv")
+
+# 2. Load the data and handle missing/invalid values
+train_raw <- read.csv("pml-training.csv", na.strings=c("NA","#DIV/0!",""))
+test_raw <- read.csv("pml-testing.csv", na.strings=c("NA","#DIV/0!",""))
+
+# 3. Clean the data
+# Remove columns that contain NA values
+train_clean <- train_raw[, colSums(is.na(train_raw)) == 0]
+# Remove the first 7 columns (metadata like names and timestamps)
+train_final <- train_clean[, -c(1:7)]
+
+# 4. Partition the training data for cross-validation
+# Split into 75% for training and 25% for validation
+inTrain <- createDataPartition(train_final$classe, p=0.75, list=FALSE)
+training_set <- train_final[inTrain,]
+validation_set <- train_final[-inTrain,]
+
+# 5. Train the Random Forest model
+# Use 3-fold cross-validation to improve efficiency
+modFit <- train(classe ~ ., data=training_set, method="rf", 
+                trControl=trainControl(method="cv", number=3))
+
+# 6. Evaluate out-of-sample error on the validation set
+predict_val <- predict(modFit, validation_set)
+conf_matrix <- confusionMatrix(predict_val, as.factor(validation_set$classe))
+print(conf_matrix)
+
+# 7. Generate predictions for the 20 test cases
+final_predictions <- predict(modFit, test_raw)
+print(final_predictions)
